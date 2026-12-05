@@ -1,0 +1,627 @@
+
+/* ============================================================
+   KENYA BUS SIMULATOR
+   MONEY FEST EDITION
+   ADVANCED DRIVER DASHBOARD
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   01. MAIN DASHBOARD
+   ------------------------------------------------------------ */
+
+.dashboard {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+
+    display: none;
+    pointer-events: none;
+
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+}
+
+.dashboard.active {
+    display: block;
+}
+
+/* ------------------------------------------------------------
+   02. TOP INFORMATION BAR
+   ------------------------------------------------------------ */
+
+.dashboard-top {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    right: 20px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.speed-panel,
+.route-panel,
+.money-panel {
+    min-width: 115px;
+    padding: 14px 18px;
+
+    border: 1px solid rgba(194, 124, 255, 0.25);
+    border-radius: 13px;
+
+    background: rgba(13, 4, 23, 0.82);
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.speed-panel span,
+.route-panel span,
+.money-panel span {
+    display: block;
+
+    color: #bd9bd3;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.speed-panel strong {
+    display: inline-block;
+    margin-top: 6px;
+
+    color: #ffffff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 31px;
+    font-weight: 900;
+}
+
+.speed-panel small {
+    margin-left: 5px;
+
+    color: #c27cff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px;
+}
+
+.route-panel {
+    text-align: center;
+}
+
+.route-panel strong {
+    display: block;
+    margin-top: 8px;
+
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.money-panel {
+    text-align: right;
+}
+
+.money-panel strong {
+    display: block;
+    margin-top: 8px;
+
+    color: #ffd166;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+}
+
+/* ------------------------------------------------------------
+   03. LOWER DASHBOARD
+   ------------------------------------------------------------ */
+
+.dashboard-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 25px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+
+    padding: 0 35px;
+}
+
+/* ------------------------------------------------------------
+   04. STEERING CONTROLS
+   ------------------------------------------------------------ */
+
+.steering-controls {
+    display: flex;
+    gap: 13px;
+
+    pointer-events: auto;
+}
+
+.steering-controls button {
+    width: 72px;
+    height: 72px;
+
+    border: 2px solid rgba(194, 124, 255, 0.45);
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(87, 22, 130, 0.95),
+            rgba(24, 5, 40, 0.95)
+        );
+
+    color: #ffffff;
+
+    font-size: 25px;
+
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.35),
+        0 0 15px rgba(192, 0, 255, 0.12);
+
+    transition:
+        transform 0.12s ease,
+        background 0.12s ease;
+}
+
+.steering-controls button:active {
+    transform: scale(0.9);
+
+    background: #8125cc;
+    box-shadow: 0 0 25px rgba(192, 0, 255, 0.5);
+}
+
+/* ------------------------------------------------------------
+   05. ACCELERATION AND BRAKING
+   ------------------------------------------------------------ */
+
+.driving-controls {
+    display: flex;
+    align-items: flex-end;
+    gap: 13px;
+
+    pointer-events: auto;
+}
+
+#accelerate-button,
+#brake-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 85px;
+    height: 100px;
+
+    border-radius: 17px;
+
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.35);
+
+    transition:
+        transform 0.12s ease,
+        filter 0.12s ease;
+}
+
+#accelerate-button {
+    border: 2px solid rgba(50, 230, 154, 0.5);
+
+    background:
+        linear-gradient(
+            145deg,
+            #188d60,
+            #073c2b
+        );
+
+    color: #ffffff;
+}
+
+#brake-button {
+    border: 2px solid rgba(255, 66, 107, 0.5);
+
+    background:
+        linear-gradient(
+            145deg,
+            #a62248,
+            #4d0b24
+        );
+
+    color: #ffffff;
+}
+
+#accelerate-button:active,
+#brake-button:active {
+    transform: scale(0.92);
+    filter: brightness(1.35);
+}
+
+/* ------------------------------------------------------------
+   06. EXTRA DRIVER INFORMATION
+   ------------------------------------------------------------ */
+
+.vehicle-status-panel {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+
+    display: flex;
+    align-items: center;
+    gap: 17px;
+
+    padding: 12px 18px;
+
+    border: 1px solid rgba(194, 124, 255, 0.22);
+    border-radius: 12px;
+
+    background: rgba(13, 4, 23, 0.82);
+
+    backdrop-filter: blur(12px);
+
+    transform: translateX(-50%);
+}
+
+.vehicle-status-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.vehicle-status-item span {
+    color: #ad9bbd;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.vehicle-status-item strong {
+    color: #ffffff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+}
+
+/* ------------------------------------------------------------
+   07. FUEL GAUGE
+   ------------------------------------------------------------ */
+
+.fuel-gauge {
+    width: 90px;
+    height: 6px;
+
+    margin-top: 6px;
+
+    overflow: hidden;
+    border-radius: 20px;
+
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.fuel-gauge-fill {
+    width: 100%;
+    height: 100%;
+
+    border-radius: inherit;
+    background: #32e69a;
+
+    transition: width 0.3s ease;
+}
+
+.fuel-gauge-fill.low {
+    background: #ff426b;
+}
+
+/* ------------------------------------------------------------
+   08. GEAR DISPLAY
+   ------------------------------------------------------------ */
+
+.gear-display {
+    position: absolute;
+    right: 35px;
+    bottom: 150px;
+
+    width: 55px;
+    height: 55px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(194, 124, 255, 0.4);
+    border-radius: 12px;
+
+    background: rgba(13, 4, 23, 0.88);
+
+    color: #ffd166;
+
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+}
+
+/* ------------------------------------------------------------
+   09. PAUSE BUTTON
+   ------------------------------------------------------------ */
+
+.pause-button {
+    position: absolute;
+    top: 110px;
+    right: 22px;
+
+    width: 45px;
+    height: 45px;
+
+    pointer-events: auto;
+
+    border: 1px solid rgba(194, 124, 255, 0.35);
+    border-radius: 50%;
+
+    background: rgba(13, 4, 23, 0.85);
+
+    color: white;
+    font-size: 17px;
+}
+
+/* ------------------------------------------------------------
+   10. SPEED WARNING
+   ------------------------------------------------------------ */
+
+.speed-warning {
+    position: absolute;
+    top: 130px;
+    left: 50%;
+
+    display: none;
+
+    padding: 11px 18px;
+
+    border: 1px solid rgba(255, 66, 107, 0.5);
+    border-radius: 8px;
+
+    background: rgba(110, 8, 34, 0.9);
+
+    color: #ffffff;
+
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+
+    transform: translateX(-50%);
+}
+
+.speed-warning.active {
+    display: block;
+    animation: warningPulse 0.8s infinite alternate;
+}
+
+@keyframes warningPulse {
+    from {
+        opacity: 0.65;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* ------------------------------------------------------------
+   11. DAMAGE INDICATOR
+   ------------------------------------------------------------ */
+
+.damage-indicator {
+    position: absolute;
+    left: 22px;
+    bottom: 135px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 10px 13px;
+
+    border: 1px solid rgba(255, 66, 107, 0.25);
+    border-radius: 9px;
+
+    background: rgba(20, 4, 14, 0.85);
+}
+
+.damage-indicator span {
+    color: #ad9bbd;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.damage-indicator strong {
+    color: #32e69a;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+}
+
+/* ------------------------------------------------------------
+   12. RESPONSIVE TABLET
+   ------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+
+    .dashboard-top {
+        left: 12px;
+        right: 12px;
+    }
+
+    .dashboard-bottom {
+        padding: 0 20px;
+    }
+
+    .speed-panel,
+    .route-panel,
+    .money-panel {
+        min-width: 95px;
+        padding: 12px;
+    }
+
+    .vehicle-status-panel {
+        display: none;
+    }
+
+    .steering-controls button {
+        width: 65px;
+        height: 65px;
+    }
+
+    #accelerate-button,
+    #brake-button {
+        width: 75px;
+        height: 90px;
+    }
+}
+
+/* ------------------------------------------------------------
+   13. RESPONSIVE MOBILE
+   ------------------------------------------------------------ */
+
+@media (max-width: 600px) {
+
+    .dashboard-top {
+        top: 10px;
+        left: 8px;
+        right: 8px;
+
+        gap: 6px;
+    }
+
+    .speed-panel,
+    .route-panel,
+    .money-panel {
+        min-width: 0;
+        flex: 1;
+
+        padding: 9px 7px;
+
+        border-radius: 9px;
+    }
+
+    .speed-panel span,
+    .route-panel span,
+    .money-panel span {
+        font-size: 7px;
+        letter-spacing: 0;
+    }
+
+    .speed-panel strong {
+        font-size: 23px;
+    }
+
+    .speed-panel small {
+        font-size: 7px;
+    }
+
+    .route-panel strong {
+        font-size: 9px;
+    }
+
+    .money-panel strong {
+        font-size: 10px;
+    }
+
+    .dashboard-bottom {
+        bottom: 17px;
+        padding: 0 12px;
+    }
+
+    .steering-controls {
+        gap: 8px;
+    }
+
+    .steering-controls button {
+        width: 53px;
+        height: 53px;
+        font-size: 19px;
+    }
+
+    .driving-controls {
+        gap: 8px;
+    }
+
+    #accelerate-button,
+    #brake-button {
+        width: 60px;
+        height: 78px;
+        border-radius: 12px;
+        font-size: 8px;
+    }
+
+    .gear-display {
+        right: 12px;
+        bottom: 110px;
+
+        width: 42px;
+        height: 42px;
+
+        font-size: 17px;
+    }
+
+    .pause-button {
+        top: 85px;
+        right: 10px;
+
+        width: 38px;
+        height: 38px;
+    }
+
+    .speed-warning {
+        top: 110px;
+        font-size: 8px;
+    }
+
+    .damage-indicator {
+        left: 10px;
+        bottom: 110px;
+        padding: 8px;
+    }
+}
+
+/* ------------------------------------------------------------
+   14. LANDSCAPE MOBILE
+   ------------------------------------------------------------ */
+
+@media (max-height: 500px) and (orientation: landscape) {
+
+    .dashboard-top {
+        top: 6px;
+    }
+
+    .dashboard-bottom {
+        bottom: 8px;
+    }
+
+    .steering-controls button {
+        width: 48px;
+        height: 48px;
+    }
+
+    #accelerate-button,
+    #brake-button {
+        height: 65px;
+    }
+
+    .gear-display {
+        bottom: 90px;
+    }
+
+    .vehicle-status-panel {
+        display: none;
+    }
+}
+
+/* ------------------------------------------------------------
+   END OF DRIVER DASHBOARD DESIGN
+   ============================================================ */

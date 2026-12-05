@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10051f">
+
+    <title>Kenya Bus Simulator | Money Fest Edition</title>
+
+    <meta name="description" content="Experience Kenyan roads, matatus, buses, passengers and long-distance driving in Kenya Bus Simulator.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/styles/main.css">
+    <link rel="stylesheet" href="/styles/garage.css">
+    <link rel="stylesheet" href="/styles/dashboard.css">
+    <link rel="stylesheet" href="/styles/menus.css">
+</head>
+
+<body>
+
+    <div id="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">KBS</div>
+            <h1>KENYA BUS SIMULATOR</h1>
+            <p>THE KENYAN ROADS ARE CALLING</p>
+
+            <div class="loading-bar">
+                <div id="loading-progress"></div>
+            </div>
+
+            <span id="loading-status">INITIALIZING GAME...</span>
+        </div>
+    </div>
+
+    <main id="game-container">
+
+        <canvas id="game-canvas"></canvas>
+
+        <section id="main-menu" class="screen active">
+
+            <header class="top-header">
+                <div class="brand">
+                    <span class="brand-icon">KBS</span>
+                    <div>
+                        <h2>KENYA BUS SIMULATOR</h2>
+                        <small>MONEY FEST EDITION</small>
+                    </div>
+                </div>
+
+                <div class="player-info">
+                    <span>🇰🇪 KENYA</span>
+                    <span id="player-money">KSh 0</span>
+                </div>
+            </header>
+
+            <div class="hero-content">
+                <span class="edition-label">ULTIMATE KENYAN TRANSPORT EXPERIENCE</span>
+
+                <h1>
+                    RULE THE
+                    <span>KENYAN ROADS</span>
+                </h1>
+
+                <p>
+                    Drive legendary matatus, luxury coaches and city buses.
+                    Pick up passengers and explore Kenya.
+                </p>
+
+                <div class="menu-buttons">
+                    <button id="play-button" class="primary-button">
+                        START DRIVING
+                    </button>
+
+                    <button id="garage-button" class="secondary-button">
+                        BUS GARAGE
+                    </button>
+
+                    <button id="settings-button" class="secondary-button">
+                        SETTINGS
+                    </button>
+                </div>
+            </div>
+
+            <footer class="menu-footer">
+                <span>NAIROBI • MOMBASA • NAKURU • KISUMU</span>
+                <span>VERSION 1.0.0</span>
+            </footer>
+
+        </section>
+
+        <section id="garage-screen" class="screen">
+
+            <div class="screen-header">
+                <button class="back-button" data-screen="main-menu">
+                    ← BACK
+                </button>
+
+                <h1>BUS GARAGE</h1>
+
+                <span>CHOOSE YOUR RIDE</span>
+            </div>
+
+            <div id="vehicle-list" class="vehicle-grid"></div>
+
+            <div class="garage-actions">
+                <button id="select-vehicle-button" class="primary-button">
+                    SELECT VEHICLE
+                </button>
+            </div>
+
+        </section>
+
+        <section id="dashboard" class="dashboard">
+
+            <div class="dashboard-top">
+                <div class="speed-panel">
+                    <span>SPEED</span>
+                    <strong id="speed-value">0</strong>
+                    <small>KM/H</small>
+                </div>
+
+                <div class="route-panel">
+                    <span id="current-location">NAIROBI</span>
+                    <strong id="destination">TERMINAL</strong>
+                </div>
+
+                <div class="money-panel">
+                    <span>YOUR MONEY</span>
+                    <strong id="dashboard-money">KSh 0</strong>
+                </div>
+            </div>
+
+            <div class="dashboard-bottom">
+
+                <div class="steering-controls">
+                    <button id="left-button">◀</button>
+                    <button id="right-button">▶</button>
+                </div>
+
+                <div class="driving-controls">
+                    <button id="brake-button">BRAKE</button>
+                    <button id="accelerate-button">GAS</button>
+                </div>
+
+            </div>
+
+        </section>
+
+        <div id="notification-container"></div>
+
+        <div id="pause-menu" class="overlay">
+            <div class="overlay-card">
+                <h1>GAME PAUSED</h1>
+                <button id="resume-button">RESUME</button>
+                <button id="exit-button">EXIT TO MENU</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+
+</body>
+</html>

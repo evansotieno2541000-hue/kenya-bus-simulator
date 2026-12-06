@@ -1,18 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#160a2d" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-  <title>Kenya Bus Simulator | Money Fest &amp; 254 Edition</title>
+  <title>Kenya Bus Simulator | Drive the 254</title>
 
   <meta
     name="description"
-    content="Explore Kenya in a 3D/4D bus and matatu simulator. Drive through Nairobi, Thika, Nakuru, Eldoret, Kisumu, and Mombasa with customizable controllers."
+    content="Explore Kenya in a 3D bus and matatu simulator. Drive through Nairobi, Mombasa, Nakuru, Kisumu, Thika and more."
   />
 
   <link rel="icon" href="/favicon.ico" />
@@ -27,214 +25,21 @@
     href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-
-  <style>
-    :root {
-      --kbs-bg: #0c0618;
-      --kbs-surface: rgba(20, 12, 38, 0.88);
-      --kbs-border: rgba(255, 255, 255, 0.16);
-      --kbs-gold: #facc15;
-      --kbs-green: #16a34a;
-      --kbs-cyan: #38bdf8;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--kbs-bg);
-      touch-action: none;
-    }
-
-    #game-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-    }
-
-    .screen, .dashboard, .overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      display: none;
-      overflow-y: auto;
-    }
-
-    .screen.active, .dashboard.active, .overlay.active {
-      display: flex;
-      flex-direction: column;
-    }
-
-    #loading-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 9000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at top, #241047 0%, #0b0516 75%);
-      color: #fff;
-      transition: opacity 0.4s ease;
-    }
-
-    /* Sideways Phone Gate (Mobile Portrait Only) */
-    #kbs-sideways-gate {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background: linear-gradient(155deg, #100622 0%, #241047 60%, #090412 100%);
-      color: #ffffff;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-    }
-
-    @media screen and (max-width: 960px) and (orientation: portrait) {
-      #kbs-sideways-gate {
-        display: flex !important;
-      }
-    }
-
-    .kbs-phone-anim {
-      font-size: 3.5rem;
-      margin-bottom: 14px;
-      animation: kbsSidewaysTilt 2s ease-in-out infinite;
-    }
-
-    @keyframes kbsSidewaysTilt {
-      0%, 20% { transform: rotate(0deg); }
-      50%, 80% { transform: rotate(-90deg); }
-      100% { transform: rotate(0deg); }
-    }
-
-    .kbs-perm-btn {
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 12px 20px;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .kbs-route-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin: 12px 0;
-    }
-
-    .kbs-route-chip {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--kbs-border);
-      color: #f8fafc;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .kbs-route-chip.active {
-      border-color: var(--kbs-gold);
-      background: rgba(250, 204, 21, 0.18);
-      color: var(--kbs-gold);
-    }
-
-    .kbs-hud-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .kbs-mini-btn {
-      background: var(--kbs-surface);
-      color: #fff;
-      border: 1px solid var(--kbs-border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .kbs-mini-btn:active {
-      background: #7c3aed;
-    }
-
-    .vehicle-card.selected {
-      outline: 2px solid var(--kbs-gold);
-      background: rgba(250, 204, 21, 0.12);
-    }
-
-    .swapped-controls .driving-controls {
-      flex-direction: row-reverse;
-    }
-
-    .hidden-touch-controls .driving-controls {
-      display: none !important;
-    }
-
-    #kbs-toast {
-      position: fixed;
-      top: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 6000;
-      background: rgba(21, 128, 61, 0.95);
-      color: #fff;
-      border: 1px solid rgba(187, 247, 208, 0.45);
-      border-radius: 999px;
-      padding: 9px 20px;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.76rem;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-
-    #kbs-toast.visible {
-      opacity: 1;
-    }
-  </style>
 </head>
 
 <body>
 
-  <!-- Sideways Phone Orientation & Permission Gate -->
-  <aside id="kbs-sideways-gate" role="dialog" aria-live="polite" aria-label="Rotate Phone Sideways">
-    <div class="kbs-phone-anim">📱</div>
-    <h2 style="font-family: 'Orbitron', sans-serif; color: #facc15; margin: 0 0 8px;">TURN YOUR PHONE SIDEWAYS</h2>
-    <p style="max-width: 340px; font-size: 0.92rem; line-height: 1.5; color: #e2e8f0; margin: 0 0 18px;">
-      Rotate your phone into landscape mode and allow fullscreen to drive with full road visibility and controls.
-    </p>
-    <button id="kbs-sideways-permission-btn" class="kbs-perm-btn" type="button">
-      ALLOW FULLSCREEN &amp; LANDSCAPE
-    </button>
-    <div id="kbs-permission-status" style="margin-top: 10px; font-size: 0.78rem; color: #facc15;"></div>
-  </aside>
+  <!-- =========================================
+       GAME LOADING SCREEN
+  ========================================== -->
 
-  <!-- Loading Screen -->
   <div id="loading-screen" class="loading-screen">
     <div class="loading-content">
+
       <div class="loading-logo">
         <span class="kenya-flag">🇰🇪</span>
         <h1>KENYA BUS SIMULATOR</h1>
-        <p>DRIVE THE 254 • MONEY FEST EDITION</p>
+        <p>DRIVE THE 254</p>
       </div>
 
       <div class="loading-road">
@@ -244,41 +49,47 @@
 
       <div class="loading-progress-container">
         <div class="loading-progress-track">
-          <div id="loading-progress" class="loading-progress" style="width: 100%;"></div>
+          <div id="loading-progress" class="loading-progress"></div>
         </div>
-        <p id="loading-status">Preparing Kenyan roads and 3D/4D skyline...</p>
+        <p id="loading-status">Preparing Kenyan roads...</p>
       </div>
 
       <div class="loading-details">
         <span>NAIROBI</span>
         <span>•</span>
-        <span>THIKA</span>
+        <span>MOMBASA</span>
         <span>•</span>
         <span>NAKURU</span>
         <span>•</span>
-        <span>ELDORET</span>
-        <span>•</span>
         <span>KISUMU</span>
-        <span>•</span>
-        <span>MOMBASA</span>
       </div>
+
     </div>
   </div>
 
-  <!-- Live Stage & Action Toast -->
-  <div id="kbs-toast" role="status" aria-live="polite">STAGE CLEARED! +KSh 500</div>
 
-  <!-- Main Game Shell -->
+  <!-- =========================================
+       MAIN GAME CONTAINER
+  ========================================== -->
+
   <main id="game-container">
 
-    <canvas id="game-canvas" aria-label="Kenya Bus Simulator 3D Canvas"></canvas>
+    <!-- Three.js game canvas -->
+    <canvas id="game-canvas"></canvas>
 
-    <!-- MAIN MENU -->
+
+    <!-- =======================================
+         MAIN MENU
+    ======================================== -->
+
     <section id="main-menu" class="screen active">
+
       <div class="main-menu-overlay"></div>
 
       <div class="main-menu-content">
+
         <header class="game-header">
+
           <div class="game-brand">
             <div class="brand-flag">🇰🇪</div>
             <div>
@@ -289,13 +100,16 @@
 
           <div class="header-status">
             <span class="online-indicator"></span>
-            <span id="device-mode-label">PC &amp; LANDSCAPE READY</span>
+            <span>SIMULATOR READY</span>
           </div>
+
         </header>
 
+
         <div class="hero-content">
+
           <div class="hero-label">
-            <span>KARIBU KENYA • 3D/4D EDITION</span>
+            <span>WELCOME TO KENYA</span>
           </div>
 
           <h2>
@@ -305,51 +119,42 @@
           </h2>
 
           <p class="hero-description">
-            Drive legendary matatus, city buses, and luxury coaches past modern towers,
-            bustling stages, and scenic highways.
+            Drive powerful Kenyan buses and matatus.
+            Explore busy city streets, highways, markets,
+            towns, villages and beautiful Kenyan landscapes.
           </p>
 
           <div class="hero-tags">
             <span>🇰🇪 KENYAN ROADS</span>
             <span>🚌 MATATUS</span>
-            <span>🏙️ MODERN 3D/4D CITY</span>
+            <span>🏙️ CITY LIFE</span>
             <span>🚍 LONG DISTANCE</span>
           </div>
 
-          <div class="kbs-route-bar" role="group" aria-label="Choose Starting Route">
-            <button class="kbs-route-chip active" data-origin="Nairobi CBD" data-dest="Thika" type="button">
-              Nairobi → Thika
-            </button>
-            <button class="kbs-route-chip" data-origin="Nairobi CBD" data-dest="Nakuru" type="button">
-              Nairobi → Nakuru
-            </button>
-            <button class="kbs-route-chip" data-origin="Nakuru" data-dest="Eldoret" type="button">
-              Nakuru → Eldoret
-            </button>
-            <button class="kbs-route-chip" data-origin="Nairobi CBD" data-dest="Mombasa" type="button">
-              Nairobi → Mombasa
-            </button>
-          </div>
-
           <div class="main-menu-actions">
-            <button id="play-button" class="primary-button" type="button">
+
+            <button id="play-button" class="primary-button">
               <span>▶</span>
               START DRIVING
             </button>
 
-            <button id="garage-button" class="secondary-button" type="button">
+            <button id="garage-button" class="secondary-button">
               <span>🚍</span>
               BUS GARAGE
             </button>
 
-            <button id="settings-button" class="secondary-button" type="button">
+            <button id="settings-button" class="secondary-button">
               <span>⚙</span>
               SETTINGS
             </button>
+
           </div>
+
         </div>
 
+
         <div class="main-menu-bottom">
+
           <div class="player-wallet">
             <span>💰</span>
             <div>
@@ -359,119 +164,114 @@
           </div>
 
           <div class="kenya-route-preview">
-            <span>ACTIVE CORRIDOR</span>
-            <p id="menu-route-summary">Nairobi CBD → Thika</p>
+            <span>AVAILABLE ADVENTURES</span>
+            <p>Nairobi → Thika → Nakuru → Eldoret</p>
           </div>
 
           <div class="game-version">
-            <span>MONEY FEST EDITION</span>
-            <small id="menu-ctrl-summary">CTRL: KEYBOARD + TOUCH</small>
+            <span>KENYA EDITION</span>
+            <small>DRIVE THE 254</small>
           </div>
+
         </div>
+
       </div>
     </section>
 
-    <!-- GARAGE SCREEN -->
+
+    <!-- =======================================
+         GARAGE SCREEN
+    ======================================== -->
+
     <section id="garage-screen" class="screen">
+
       <div class="garage-header">
-        <button class="back-button" data-back="main-menu" type="button">
+
+        <button class="back-button" data-back="main-menu">
           ← BACK
         </button>
 
         <div>
           <h2>🇰🇪 KENYAN BUS GARAGE</h2>
-          <p id="selected-vehicle-banner">Selected: Starter Matatu</p>
+          <p>Choose your next ride</p>
         </div>
 
         <div class="garage-money">
           💰 <strong id="garage-money">KSh 50,000</strong>
         </div>
+
       </div>
+
 
       <div class="garage-introduction">
         <h3>YOUR FLEET, YOUR STYLE</h3>
         <p>
-          Pick a matatu, city bus, or highway coach, then hit select to drive.
+          Choose from Kenyan-inspired matatus, city buses,
+          luxury coaches and long-distance passenger vehicles.
         </p>
       </div>
 
+
       <div id="vehicle-list" class="vehicle-list">
-        <article class="vehicle-card selected" data-vehicle="starter-matatu" data-name="Starter Matatu">
+
+        <!-- Vehicle cards are populated by JavaScript -->
+
+        <article class="vehicle-card">
           <div class="vehicle-card-image">🚐</div>
           <div class="vehicle-card-details">
             <span class="vehicle-category">MATATU</span>
             <h3>Starter Matatu</h3>
-            <p>Nimble Nairobi nganya for quick stage pickups.</p>
-            <strong>FREE / OWNED</strong>
+            <p>Perfect for Nairobi town routes.</p>
+            <strong>KSh 0</strong>
           </div>
         </article>
 
-        <article class="vehicle-card" data-vehicle="urban-bus" data-name="Urban City Bus">
+        <article class="vehicle-card">
           <div class="vehicle-card-image">🚌</div>
           <div class="vehicle-card-details">
             <span class="vehicle-category">CITY BUS</span>
             <h3>Urban City Bus</h3>
-            <p>Steady commuter bus for busy town routes.</p>
+            <p>Carry passengers across busy towns.</p>
             <strong>KSh 850,000</strong>
           </div>
         </article>
 
-        <article class="vehicle-card" data-vehicle="highway-express" data-name="Highway Express">
+        <article class="vehicle-card">
           <div class="vehicle-card-image">🚍</div>
           <div class="vehicle-card-details">
             <span class="vehicle-category">LUXURY COACH</span>
             <h3>Highway Express</h3>
-            <p>High-speed coach built for long highway runs.</p>
+            <p>Comfortable long-distance travel.</p>
             <strong>KSh 2,500,000</strong>
           </div>
         </article>
+
       </div>
+
 
       <div class="garage-footer">
-        <button id="select-vehicle-button" class="primary-button" type="button">
-          SELECT VEHICLE &amp; DRIVE
+        <button id="select-vehicle-button" class="primary-button">
+          SELECT VEHICLE
         </button>
       </div>
+
     </section>
 
-    <!-- SETTINGS SCREEN -->
+
+    <!-- =======================================
+         SETTINGS SCREEN
+    ======================================== -->
+
     <section id="settings-screen" class="screen">
+
       <div class="settings-panel">
-        <button class="back-button" data-back="main-menu" type="button">
+
+        <button class="back-button" data-back="main-menu">
           ← BACK
         </button>
 
         <h2>GAME SETTINGS</h2>
-        <p>Choose your controllers, orientation lock, graphics, and audio.</p>
-
-        <div class="settings-option">
-          <label for="control-mode">Driving Controls</label>
-          <select id="control-mode">
-            <option value="both" selected>Keyboard + Touch</option>
-            <option value="keyboard">Keyboard Only (WASD / Arrows)</option>
-            <option value="touch">Touchscreen Only</option>
-          </select>
-        </div>
-
-        <div class="settings-option">
-          <label for="pedal-layout">Pedal &amp; Steering Side</label>
-          <select id="pedal-layout">
-            <option value="standard" selected>Left Steer / Right Gas &amp; Brake</option>
-            <option value="swapped">Left Gas &amp; Brake / Right Steer</option>
-          </select>
-        </div>
-
-        <div class="settings-option">
-          <label for="steering-sensitivity">Steering Sensitivity (<span id="sens-readout">100%</span>)</label>
-          <input
-            id="steering-sensitivity"
-            type="range"
-            min="60"
-            max="150"
-            step="5"
-            value="100"
-          />
-        </div>
+        <p>Customize your driving experience.</p>
 
         <div class="settings-option">
           <label for="graphics-quality">Graphics Quality</label>
@@ -506,6 +306,15 @@
         </div>
 
         <div class="settings-option">
+          <label for="control-mode">Driving Controls</label>
+          <select id="control-mode">
+            <option value="keyboard">Keyboard</option>
+            <option value="touch">Touchscreen</option>
+            <option value="both">Keyboard + Touch</option>
+          </select>
+        </div>
+
+        <div class="settings-option">
           <label for="traffic-density">Traffic Density</label>
           <select id="traffic-density">
             <option value="low">Low</option>
@@ -514,24 +323,26 @@
           </select>
         </div>
 
-        <div class="settings-option">
-          <label for="settings-landscape-btn">Sideways Orientation &amp; Fullscreen</label>
-          <button id="settings-landscape-btn" class="secondary-button" type="button">
-            ENABLE SIDEWAYS / FULLSCREEN
-          </button>
-        </div>
       </div>
+
     </section>
 
-    <!-- DRIVING DASHBOARD -->
-    <section id="dashboard" class="dashboard">
+
+    <!-- =======================================
+         DRIVING DASHBOARD
+    ======================================== -->
+
+    <section id="dashboard" class="screen">
+
+      <!-- Top information bar -->
 
       <div class="dashboard-topbar">
+
         <div class="dashboard-location">
           <span>📍</span>
           <div>
             <small>CURRENT LOCATION</small>
-            <strong id="current-location">Nairobi CBD</strong>
+            <strong id="current-location">Nairobi, Kenya</strong>
           </div>
         </div>
 
@@ -540,51 +351,64 @@
           <strong id="destination">Thika</strong>
         </div>
 
-        <div class="kbs-hud-actions">
-          <button id="horn-button" class="kbs-mini-btn" type="button">📯 HORN (H)</button>
-          <button id="camera-button" class="kbs-mini-btn" type="button">🎥 CAM (C)</button>
-          <button id="pause-button" class="kbs-mini-btn" type="button">⏸ PAUSE</button>
-        </div>
-
         <div class="dashboard-currency">
           <small>YOUR MONEY</small>
           <strong id="dashboard-money">KSh 50,000</strong>
         </div>
+
       </div>
 
+
+      <!-- Speed display -->
+
       <div class="speedometer-container">
+
         <div class="speedometer">
+
           <div class="speedometer-label">SPEED</div>
+
           <div class="speedometer-reading">
             <strong id="speed-value">0</strong>
             <span>KM/H</span>
           </div>
+
           <div class="speedometer-footer">
             <span>GEAR</span>
             <strong id="gear-value">N</strong>
           </div>
+
         </div>
+
       </div>
 
+
+      <!-- Navigation information -->
+
       <div class="navigation-panel">
+
         <div class="navigation-heading">
           <span>🧭 KENYA GPS</span>
           <span class="gps-status">GPS ACTIVE</span>
         </div>
 
         <div class="navigation-route">
-          <span id="gps-origin">📍 Nairobi CBD</span>
+          <span>📍 Nairobi</span>
           <span>➜</span>
-          <span id="gps-dest">🏁 Thika</span>
+          <span>🏁 Thika</span>
         </div>
 
         <div class="navigation-details">
-          <span>KEEP LEFT ON HIGHWAY</span>
+          <span>FOLLOW THE ROAD</span>
           <span id="remaining-distance">-- KM REMAINING</span>
         </div>
+
       </div>
 
+
+      <!-- Vehicle information -->
+
       <div class="vehicle-status-panel">
+
         <div class="status-item">
           <span>⛽</span>
           <small>FUEL</small>
@@ -602,65 +426,126 @@
           <small>TEMP</small>
           <strong id="temperature-value">90°C</strong>
         </div>
+
       </div>
 
+
+      <!-- Driving controls -->
+
       <div class="driving-controls">
+
         <div class="steering-controls">
-          <button id="left-button" class="control-button steering-button" aria-label="Steer left" type="button">
+
+          <button
+            id="left-button"
+            class="control-button steering-button"
+            aria-label="Steer left"
+          >
             ◀
           </button>
-          <button id="right-button" class="control-button steering-button" aria-label="Steer right" type="button">
+
+          <button
+            id="right-button"
+            class="control-button steering-button"
+            aria-label="Steer right"
+          >
             ▶
           </button>
+
         </div>
 
+
         <div class="pedal-controls">
-          <button id="brake-button" class="control-button brake-button" type="button">
+
+          <button
+            id="brake-button"
+            class="control-button brake-button"
+          >
             <span>■</span>
             <small>BRAKE</small>
           </button>
-          <button id="accelerate-button" class="control-button accelerate-button" type="button">
+
+          <button
+            id="accelerate-button"
+            class="control-button accelerate-button"
+          >
             <span>▲</span>
             <small>ACCELERATE</small>
           </button>
+
         </div>
+
       </div>
+
+
+      <!-- Kenyan driving hints -->
 
       <div class="driving-hints">
         <span>🇰🇪 KEEP LEFT</span>
-        <span>WASD / ARROWS OR TOUCH</span>
-        <span>H = HORN • C = CAM</span>
+        <span>WATCH FOR PEDESTRIANS</span>
+        <span>RESPECT ROAD SIGNS</span>
       </div>
 
     </section>
 
-    <!-- PAUSE MENU -->
-    <section id="pause-menu" class="overlay">
+
+    <!-- =======================================
+         PAUSE MENU
+    ======================================== -->
+
+    <section id="pause-menu" class="screen">
+
       <div class="pause-panel">
+
         <div class="pause-icon">⏸</div>
+
         <h2>GAME PAUSED</h2>
-        <p>Take a breather, dereva.</p>
+
+        <p>Take a break, driver.</p>
+
         <div class="pause-actions">
-          <button id="resume-button" class="primary-button" type="button">
+
+          <button id="resume-button" class="primary-button">
             ▶ RESUME DRIVING
           </button>
-          <button id="exit-button" class="secondary-button" type="button">
+
+          <button id="exit-button" class="secondary-button">
             EXIT TO MAIN MENU
           </button>
+
         </div>
+
       </div>
+
     </section>
 
+
+    <!-- =======================================
+         KENYAN GAME INFORMATION
+    ======================================== -->
+
     <div id="game-notification" class="game-notification"></div>
+
     <div id="minimap-container" class="minimap-container"></div>
 
+
+    <!-- =======================================
+         GAME ACCESSIBILITY / MOBILE HELP
+    ======================================== -->
+
     <div class="mobile-help">
-      <span>◀ ▶ STEER</span>
-      <span>▲ GAS</span>
+      <span>LEFT / RIGHT: STEER</span>
+      <span>▲ ACCELERATE</span>
       <span>■ BRAKE</span>
     </div>
 
+
   </main>
+
+
+  <!-- =========================================
+       KENYAN GAME FOOTER
+  ========================================== -->
 
   <footer class="game-footer">
     <span>🇰🇪 MADE FOR THE 254</span>
@@ -668,133 +553,10 @@
     <span>DRIVE SAFELY</span>
   </footer>
 
-  <script>
-    (function setupKbsUiBridge() {
-      const STORAGE_KEY = 'kbs_ui_settings_v2';
-      const defaults = {
-        controlMode: 'both',
-        pedalLayout: 'standard',
-        sensitivity: 100,
-        graphics: 'medium',
-        soundVolume: 75,
-        musicVolume: 55,
-        traffic: 'medium',
-        origin: 'Nairobi CBD',
-        destination: 'Thika'
-      };
 
-      let state = Object.assign({}, defaults);
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (saved && typeof saved === 'object') state = Object.assign(state, saved);
-      } catch (_) {}
-
-      window.KBSGameConfig = state;
-
-      const dashboard = document.getElementById('dashboard');
-      const ctrlSelect = document.getElementById('control-mode');
-      const layoutSelect = document.getElementById('pedal-layout');
-      const sensRange = document.getElementById('steering-sensitivity');
-      const sensReadout = document.getElementById('sens-readout');
-      const gfxSelect = document.getElementById('graphics-quality');
-      const soundRange = document.getElementById('sound-volume');
-      const musicRange = document.getElementById('music-volume');
-      const trafficSelect = document.getElementById('traffic-density');
-      const ctrlSummary = document.getElementById('menu-ctrl-summary');
-      const routeSummary = document.getElementById('menu-route-summary');
-      const permStatus = document.getElementById('kbs-permission-status');
-      const modeLabel = document.getElementById('device-mode-label');
-
-      function applyAll() {
-        window.KBSGameConfig = state;
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-
-        if (ctrlSelect) ctrlSelect.value = state.controlMode;
-        if (layoutSelect) layoutSelect.value = state.pedalLayout;
-        if (sensRange) sensRange.value = String(state.sensitivity);
-        if (sensReadout) sensReadout.textContent = `${state.sensitivity}%`;
-        if (gfxSelect) gfxSelect.value = state.graphics;
-        if (soundRange) soundRange.value = String(state.soundVolume);
-        if (musicRange) musicRange.value = String(state.musicVolume);
-        if (trafficSelect) trafficSelect.value = state.traffic;
-
-        if (dashboard) {
-          dashboard.classList.toggle('hidden-touch-controls', state.controlMode === 'keyboard');
-          dashboard.classList.toggle('swapped-controls', state.pedalLayout === 'swapped');
-        }
-
-        const labels = {
-          both: 'CTRL: KEYBOARD + TOUCH',
-          keyboard: 'CTRL: KEYBOARD ONLY',
-          touch: 'CTRL: TOUCH ONLY'
-        };
-        if (ctrlSummary) ctrlSummary.textContent = labels[state.controlMode] || 'CTRL: KEYBOARD + TOUCH';
-
-        if (routeSummary) routeSummary.textContent = `${state.origin} → ${state.destination}`;
-        const curLoc = document.getElementById('current-location');
-        const destEl = document.getElementById('destination');
-        const gpsOrig = document.getElementById('gps-origin');
-        const gpsDest = document.getElementById('gps-dest');
-        if (curLoc) curLoc.textContent = state.origin;
-        if (destEl) destEl.textContent = state.destination;
-        if (gpsOrig) gpsOrig.textContent = `📍 ${state.origin}`;
-        if (gpsDest) gpsDest.textContent = `🏁 ${state.destination}`;
-
-        window.dispatchEvent(new CustomEvent('kbs:config-change', { detail: state }));
-      }
-
-      async function enableSidewaysAndFullscreen() {
-        if (permStatus) permStatus.textContent = 'Requesting fullscreen & sideways orientation...';
-        try {
-          const root = document.documentElement;
-          if (!document.fullscreenElement && root.requestFullscreen) {
-            await root.requestFullscreen();
-          }
-          if (screen.orientation && typeof screen.orientation.lock === 'function') {
-            await screen.orientation.lock('landscape');
-          }
-          if (permStatus) permStatus.textContent = 'Granted! Rotate phone sideways if still upright.';
-        } catch (_) {
-          if (permStatus) permStatus.textContent = 'Rotate your phone sideways manually if auto-lock is blocked.';
-        }
-      }
-
-      if (ctrlSelect) ctrlSelect.addEventListener('change', () => { state.controlMode = ctrlSelect.value; applyAll(); });
-      if (layoutSelect) layoutSelect.addEventListener('change', () => { state.pedalLayout = layoutSelect.value; applyAll(); });
-      if (sensRange) sensRange.addEventListener('input', () => { state.sensitivity = Number(sensRange.value) || 100; applyAll(); });
-      if (gfxSelect) gfxSelect.addEventListener('change', () => { state.graphics = gfxSelect.value; applyAll(); });
-      if (soundRange) soundRange.addEventListener('input', () => { state.soundVolume = Number(soundRange.value) || 0; applyAll(); });
-      if (musicRange) musicRange.addEventListener('input', () => { state.musicVolume = Number(musicRange.value) || 0; applyAll(); });
-      if (trafficSelect) trafficSelect.addEventListener('change', () => { state.traffic = trafficSelect.value; applyAll(); });
-
-      ['#kbs-sideways-permission-btn', '#settings-landscape-btn'].forEach(sel => {
-        const el = document.querySelector(sel);
-        if (el) el.addEventListener('click', enableSidewaysAndFullscreen);
-      });
-
-      document.querySelectorAll('.kbs-route-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          document.querySelectorAll('.kbs-route-chip').forEach(c => c.classList.remove('active'));
-          chip.classList.add('active');
-          state.origin = chip.dataset.origin || state.origin;
-          state.destination = chip.dataset.dest || state.destination;
-          applyAll();
-        });
-      });
-
-      function syncModeBadge() {
-        if (!modeLabel) return;
-        const isLandscape = window.innerWidth >= window.innerHeight;
-        modeLabel.textContent = isLandscape ? 'PC & LANDSCAPE READY' : 'TURN PHONE SIDEWAYS';
-      }
-
-      window.addEventListener('resize', syncModeBadge);
-      window.addEventListener('orientationchange', syncModeBadge);
-
-      applyAll();
-      syncModeBadge();
-    })();
-  </script>
+  <!-- =========================================
+       GAME JAVASCRIPT
+  ========================================== -->
 
   <script type="module" src="/src/main.js"></script>
 

@@ -1,4 +1,3 @@
-
 /**
  * Kenya Bus Simulator
  * Kenyan Town Buildings
@@ -458,7 +457,7 @@ export class KenyanBuildings {
       floors * floorHeight,
       depth,
       config.paint || this.materials.cream,
-      [0, floors * floorHeight / 2, 0]
+      [0, (floors * floorHeight) / 2, 0]
     );
 
     for (let floor = 0; floor < floors; floor++) {
@@ -761,14 +760,27 @@ export class KenyanBuildings {
       })
     );
 
-    this.createShoppingStreet({
+    const streetBuildings = this.createShoppingStreet({
       count: 8,
       spacing: 15,
       zStart: -520,
       sideOffset: 20
     });
 
+    buildings.push(...streetBuildings);
+
     return buildings;
+  }
+
+  /**
+   * Remove all placed buildings without disposing the manager.
+   */
+  clearBuildings() {
+    this.ensureAvailable();
+
+    Array.from(this.buildings.keys()).forEach(id => {
+      this.removeBuilding(id);
+    });
   }
 
   /**

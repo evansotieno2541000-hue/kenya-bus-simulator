@@ -1,5 +1,5 @@
-
 import * as THREE from 'three';
+import { KenyaEnvironmentBuilder } from './environmentBuilder.js';
 
 /* ==========================================
    KENYA BUS SIMULATOR
@@ -17,6 +17,7 @@ class KenyaBusSimulator {
     this.scene = null;
     this.camera = null;
     this.renderer = null;
+    this.envBuilder = null;
     this.clock = new THREE.Clock();
 
     this.isRunning = false;
@@ -46,6 +47,7 @@ class KenyaBusSimulator {
     this.createLighting();
     this.createGround();
     this.createRoad();
+    this.createEnvironment();
     this.createTestBus();
     this.setupControls();
     this.setupMenus();
@@ -68,8 +70,8 @@ class KenyaBusSimulator {
 
     this.scene.fog = new THREE.Fog(
       0x91c9ef,
-      80,
-      450
+      120,
+      700
     );
   }
 
@@ -222,6 +224,27 @@ class KenyaBusSimulator {
       );
 
       this.scene.add(line);
+    }
+  }
+
+  /* KENYAN ENVIRONMENT & BUILDINGS */
+
+  createEnvironment() {
+    this.envBuilder = new KenyaEnvironmentBuilder(this.scene, {
+      enableWorld: false
+    });
+
+    this.envBuilder.buildStarterEnvironment();
+
+    // Place a nearby street of Kenyan shops/kiosks along both sides of the road
+    const buildingsManager = this.envBuilder.getBuildingsManager();
+    if (buildingsManager) {
+      buildingsManager.createShoppingStreet({
+        count: 10,
+        spacing: 18,
+        zStart: -35,
+        sideOffset: 16
+      });
     }
   }
 

@@ -1,476 +1,802 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
-    <!-- =====================================================================
-         KENYA BUS SIMULATOR — MONEY FEST EDITION
-         Customizable Controllers in Settings + PC & Sideways Mobile Gate
-    ====================================================================== -->
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#090512">
-    <meta name="color-scheme" content="dark">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#160a2d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-    <!-- Mobile Fullscreen & App Capabilities -->
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Kenya Bus Sim">
-    <meta name="application-name" content="Kenya Bus Simulator">
-    <meta name="format-detection" content="telephone=no">
+  <title>Kenya Bus Simulator | Money Fest &amp; 254 Edition</title>
 
-    <title>Kenya Bus Simulator | Custom Controllers &amp; 3D/4D Edition</title>
-    <meta name="description" content="Drive Kenyan matatus, city buses, and express coaches with customizable controllers in Settings on PC and sideways mobile.">
+  <meta
+    name="description"
+    content="Explore Kenya in a 3D/4D bus and matatu simulator. Drive through Nairobi, Thika, Nakuru, Eldoret, Kisumu, and Mombasa with customizable controllers."
+  />
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/styles/main.css" />
+  <link rel="stylesheet" href="/styles/garage.css" />
+  <link rel="stylesheet" href="/styles/dashboard.css" />
+  <link rel="stylesheet" href="/styles/menus.css" />
 
-    <!-- Base Stylesheets -->
-    <link rel="stylesheet" href="/styles/main.css">
-    <link rel="stylesheet" href="/styles/garage.css">
-    <link rel="stylesheet" href="/styles/dashboard.css">
-    <link rel="stylesheet" href="/styles/menus.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
 
-    <style>
-        /* =================================================================
-           THEME VARIABLES & RESET
-        ================================================================== */
-        :root {
-            --bg-void: #080410;
-            --surface-card: rgba(16, 20, 38, 0.86);
-            --surface-elevated: rgba(25, 31, 58, 0.92);
-            --border-subtle: rgba(255, 255, 255, 0.14);
-            --accent-gold: #facc15;
-            --accent-amber: #f59e0b;
-            --accent-green: #16a34a;
-            --accent-green-glow: #22c55e;
-            --accent-purple: #7c3aed;
-            --accent-cyan: #38bdf8;
-            --text-primary: #f8fafc;
-            --text-secondary: #cbd5e1;
-            --radius-lg: 16px;
-            --radius-md: 12px;
-            --radius-sm: 8px;
-            --font-display: 'Orbitron', system-ui, sans-serif;
-            --font-sans: 'Inter', system-ui, sans-serif;
+  <style>
+    :root {
+      --kbs-bg: #0c0618;
+      --kbs-surface: rgba(20, 12, 38, 0.88);
+      --kbs-border: rgba(255, 255, 255, 0.16);
+      --kbs-gold: #facc15;
+      --kbs-green: #16a34a;
+      --kbs-cyan: #38bdf8;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--kbs-bg);
+      touch-action: none;
+    }
+
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    .screen, .dashboard, .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      overflow-y: auto;
+    }
+
+    .screen.active, .dashboard.active, .overlay.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #241047 0%, #0b0516 75%);
+      color: #fff;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Sideways Phone Gate (Mobile Portrait Only) */
+    #kbs-sideways-gate {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: linear-gradient(155deg, #100622 0%, #241047 60%, #090412 100%);
+      color: #ffffff;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    @media screen and (max-width: 960px) and (orientation: portrait) {
+      #kbs-sideways-gate {
+        display: flex !important;
+      }
+    }
+
+    .kbs-phone-anim {
+      font-size: 3.5rem;
+      margin-bottom: 14px;
+      animation: kbsSidewaysTilt 2s ease-in-out infinite;
+    }
+
+    @keyframes kbsSidewaysTilt {
+      0%, 20% { transform: rotate(0deg); }
+      50%, 80% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .kbs-perm-btn {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .kbs-route-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    .kbs-route-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--kbs-border);
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .kbs-route-chip.active {
+      border-color: var(--kbs-gold);
+      background: rgba(250, 204, 21, 0.18);
+      color: var(--kbs-gold);
+    }
+
+    .kbs-hud-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .kbs-mini-btn {
+      background: var(--kbs-surface);
+      color: #fff;
+      border: 1px solid var(--kbs-border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .kbs-mini-btn:active {
+      background: #7c3aed;
+    }
+
+    .vehicle-card.selected {
+      outline: 2px solid var(--kbs-gold);
+      background: rgba(250, 204, 21, 0.12);
+    }
+
+    .swapped-controls .driving-controls {
+      flex-direction: row-reverse;
+    }
+
+    .hidden-touch-controls .driving-controls {
+      display: none !important;
+    }
+
+    #kbs-toast {
+      position: fixed;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6000;
+      background: rgba(21, 128, 61, 0.95);
+      color: #fff;
+      border: 1px solid rgba(187, 247, 208, 0.45);
+      border-radius: 999px;
+      padding: 9px 20px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #kbs-toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Sideways Phone Orientation & Permission Gate -->
+  <aside id="kbs-sideways-gate" role="dialog" aria-live="polite" aria-label="Rotate Phone Sideways">
+    <div class="kbs-phone-anim">📱</div>
+    <h2 style="font-family: 'Orbitron', sans-serif; color: #facc15; margin: 0 0 8px;">TURN YOUR PHONE SIDEWAYS</h2>
+    <p style="max-width: 340px; font-size: 0.92rem; line-height: 1.5; color: #e2e8f0; margin: 0 0 18px;">
+      Rotate your phone into landscape mode and allow fullscreen to drive with full road visibility and controls.
+    </p>
+    <button id="kbs-sideways-permission-btn" class="kbs-perm-btn" type="button">
+      ALLOW FULLSCREEN &amp; LANDSCAPE
+    </button>
+    <div id="kbs-permission-status" style="margin-top: 10px; font-size: 0.78rem; color: #facc15;"></div>
+  </aside>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-content">
+      <div class="loading-logo">
+        <span class="kenya-flag">🇰🇪</span>
+        <h1>KENYA BUS SIMULATOR</h1>
+        <p>DRIVE THE 254 • MONEY FEST EDITION</p>
+      </div>
+
+      <div class="loading-road">
+        <div class="loading-bus">🚌</div>
+        <div class="loading-road-line"></div>
+      </div>
+
+      <div class="loading-progress-container">
+        <div class="loading-progress-track">
+          <div id="loading-progress" class="loading-progress" style="width: 100%;"></div>
+        </div>
+        <p id="loading-status">Preparing Kenyan roads and 3D/4D skyline...</p>
+      </div>
+
+      <div class="loading-details">
+        <span>NAIROBI</span>
+        <span>•</span>
+        <span>THIKA</span>
+        <span>•</span>
+        <span>NAKURU</span>
+        <span>•</span>
+        <span>ELDORET</span>
+        <span>•</span>
+        <span>KISUMU</span>
+        <span>•</span>
+        <span>MOMBASA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Stage & Action Toast -->
+  <div id="kbs-toast" role="status" aria-live="polite">STAGE CLEARED! +KSh 500</div>
+
+  <!-- Main Game Shell -->
+  <main id="game-container">
+
+    <canvas id="game-canvas" aria-label="Kenya Bus Simulator 3D Canvas"></canvas>
+
+    <!-- MAIN MENU -->
+    <section id="main-menu" class="screen active">
+      <div class="main-menu-overlay"></div>
+
+      <div class="main-menu-content">
+        <header class="game-header">
+          <div class="game-brand">
+            <div class="brand-flag">🇰🇪</div>
+            <div>
+              <h1>KENYA BUS SIMULATOR</h1>
+              <p>THE ULTIMATE 254 DRIVING EXPERIENCE</p>
+            </div>
+          </div>
+
+          <div class="header-status">
+            <span class="online-indicator"></span>
+            <span id="device-mode-label">PC &amp; LANDSCAPE READY</span>
+          </div>
+        </header>
+
+        <div class="hero-content">
+          <div class="hero-label">
+            <span>KARIBU KENYA • 3D/4D EDITION</span>
+          </div>
+
+          <h2>
+            YOUR ROAD.
+            <span>YOUR JOURNEY.</span>
+            YOUR KENYA.
+          </h2>
+
+          <p class="hero-description">
+            Drive legendary matatus, city buses, and luxury coaches past modern towers,
+            bustling stages, and scenic highways.
+          </p>
+
+          <div class="hero-tags">
+            <span>🇰🇪 KENYAN ROADS</span>
+            <span>🚌 MATATUS</span>
+            <span>🏙️ MODERN 3D/4D CITY</span>
+            <span>🚍 LONG DISTANCE</span>
+          </div>
+
+          <div class="kbs-route-bar" role="group" aria-label="Choose Starting Route">
+            <button class="kbs-route-chip active" data-origin="Nairobi CBD" data-dest="Thika" type="button">
+              Nairobi → Thika
+            </button>
+            <button class="kbs-route-chip" data-origin="Nairobi CBD" data-dest="Nakuru" type="button">
+              Nairobi → Nakuru
+            </button>
+            <button class="kbs-route-chip" data-origin="Nakuru" data-dest="Eldoret" type="button">
+              Nakuru → Eldoret
+            </button>
+            <button class="kbs-route-chip" data-origin="Nairobi CBD" data-dest="Mombasa" type="button">
+              Nairobi → Mombasa
+            </button>
+          </div>
+
+          <div class="main-menu-actions">
+            <button id="play-button" class="primary-button" type="button">
+              <span>▶</span>
+              START DRIVING
+            </button>
+
+            <button id="garage-button" class="secondary-button" type="button">
+              <span>🚍</span>
+              BUS GARAGE
+            </button>
+
+            <button id="settings-button" class="secondary-button" type="button">
+              <span>⚙</span>
+              SETTINGS
+            </button>
+          </div>
+        </div>
+
+        <div class="main-menu-bottom">
+          <div class="player-wallet">
+            <span>💰</span>
+            <div>
+              <small>YOUR BALANCE</small>
+              <strong id="player-money">KSh 50,000</strong>
+            </div>
+          </div>
+
+          <div class="kenya-route-preview">
+            <span>ACTIVE CORRIDOR</span>
+            <p id="menu-route-summary">Nairobi CBD → Thika</p>
+          </div>
+
+          <div class="game-version">
+            <span>MONEY FEST EDITION</span>
+            <small id="menu-ctrl-summary">CTRL: KEYBOARD + TOUCH</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GARAGE SCREEN -->
+    <section id="garage-screen" class="screen">
+      <div class="garage-header">
+        <button class="back-button" data-back="main-menu" type="button">
+          ← BACK
+        </button>
+
+        <div>
+          <h2>🇰🇪 KENYAN BUS GARAGE</h2>
+          <p id="selected-vehicle-banner">Selected: Starter Matatu</p>
+        </div>
+
+        <div class="garage-money">
+          💰 <strong id="garage-money">KSh 50,000</strong>
+        </div>
+      </div>
+
+      <div class="garage-introduction">
+        <h3>YOUR FLEET, YOUR STYLE</h3>
+        <p>
+          Pick a matatu, city bus, or highway coach, then hit select to drive.
+        </p>
+      </div>
+
+      <div id="vehicle-list" class="vehicle-list">
+        <article class="vehicle-card selected" data-vehicle="starter-matatu" data-name="Starter Matatu">
+          <div class="vehicle-card-image">🚐</div>
+          <div class="vehicle-card-details">
+            <span class="vehicle-category">MATATU</span>
+            <h3>Starter Matatu</h3>
+            <p>Nimble Nairobi nganya for quick stage pickups.</p>
+            <strong>FREE / OWNED</strong>
+          </div>
+        </article>
+
+        <article class="vehicle-card" data-vehicle="urban-bus" data-name="Urban City Bus">
+          <div class="vehicle-card-image">🚌</div>
+          <div class="vehicle-card-details">
+            <span class="vehicle-category">CITY BUS</span>
+            <h3>Urban City Bus</h3>
+            <p>Steady commuter bus for busy town routes.</p>
+            <strong>KSh 850,000</strong>
+          </div>
+        </article>
+
+        <article class="vehicle-card" data-vehicle="highway-express" data-name="Highway Express">
+          <div class="vehicle-card-image">🚍</div>
+          <div class="vehicle-card-details">
+            <span class="vehicle-category">LUXURY COACH</span>
+            <h3>Highway Express</h3>
+            <p>High-speed coach built for long highway runs.</p>
+            <strong>KSh 2,500,000</strong>
+          </div>
+        </article>
+      </div>
+
+      <div class="garage-footer">
+        <button id="select-vehicle-button" class="primary-button" type="button">
+          SELECT VEHICLE &amp; DRIVE
+        </button>
+      </div>
+    </section>
+
+    <!-- SETTINGS SCREEN -->
+    <section id="settings-screen" class="screen">
+      <div class="settings-panel">
+        <button class="back-button" data-back="main-menu" type="button">
+          ← BACK
+        </button>
+
+        <h2>GAME SETTINGS</h2>
+        <p>Choose your controllers, orientation lock, graphics, and audio.</p>
+
+        <div class="settings-option">
+          <label for="control-mode">Driving Controls</label>
+          <select id="control-mode">
+            <option value="both" selected>Keyboard + Touch</option>
+            <option value="keyboard">Keyboard Only (WASD / Arrows)</option>
+            <option value="touch">Touchscreen Only</option>
+          </select>
+        </div>
+
+        <div class="settings-option">
+          <label for="pedal-layout">Pedal &amp; Steering Side</label>
+          <select id="pedal-layout">
+            <option value="standard" selected>Left Steer / Right Gas &amp; Brake</option>
+            <option value="swapped">Left Gas &amp; Brake / Right Steer</option>
+          </select>
+        </div>
+
+        <div class="settings-option">
+          <label for="steering-sensitivity">Steering Sensitivity (<span id="sens-readout">100%</span>)</label>
+          <input
+            id="steering-sensitivity"
+            type="range"
+            min="60"
+            max="150"
+            step="5"
+            value="100"
+          />
+        </div>
+
+        <div class="settings-option">
+          <label for="graphics-quality">Graphics Quality</label>
+          <select id="graphics-quality">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="ultra">Ultra</option>
+          </select>
+        </div>
+
+        <div class="settings-option">
+          <label for="sound-volume">Sound Volume</label>
+          <input
+            id="sound-volume"
+            type="range"
+            min="0"
+            max="100"
+            value="75"
+          />
+        </div>
+
+        <div class="settings-option">
+          <label for="music-volume">Music Volume</label>
+          <input
+            id="music-volume"
+            type="range"
+            min="0"
+            max="100"
+            value="55"
+          />
+        </div>
+
+        <div class="settings-option">
+          <label for="traffic-density">Traffic Density</label>
+          <select id="traffic-density">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+
+        <div class="settings-option">
+          <label for="settings-landscape-btn">Sideways Orientation &amp; Fullscreen</label>
+          <button id="settings-landscape-btn" class="secondary-button" type="button">
+            ENABLE SIDEWAYS / FULLSCREEN
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DRIVING DASHBOARD -->
+    <section id="dashboard" class="dashboard">
+
+      <div class="dashboard-topbar">
+        <div class="dashboard-location">
+          <span>📍</span>
+          <div>
+            <small>CURRENT LOCATION</small>
+            <strong id="current-location">Nairobi CBD</strong>
+          </div>
+        </div>
+
+        <div class="dashboard-destination">
+          <small>DESTINATION</small>
+          <strong id="destination">Thika</strong>
+        </div>
+
+        <div class="kbs-hud-actions">
+          <button id="horn-button" class="kbs-mini-btn" type="button">📯 HORN (H)</button>
+          <button id="camera-button" class="kbs-mini-btn" type="button">🎥 CAM (C)</button>
+          <button id="pause-button" class="kbs-mini-btn" type="button">⏸ PAUSE</button>
+        </div>
+
+        <div class="dashboard-currency">
+          <small>YOUR MONEY</small>
+          <strong id="dashboard-money">KSh 50,000</strong>
+        </div>
+      </div>
+
+      <div class="speedometer-container">
+        <div class="speedometer">
+          <div class="speedometer-label">SPEED</div>
+          <div class="speedometer-reading">
+            <strong id="speed-value">0</strong>
+            <span>KM/H</span>
+          </div>
+          <div class="speedometer-footer">
+            <span>GEAR</span>
+            <strong id="gear-value">N</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="navigation-panel">
+        <div class="navigation-heading">
+          <span>🧭 KENYA GPS</span>
+          <span class="gps-status">GPS ACTIVE</span>
+        </div>
+
+        <div class="navigation-route">
+          <span id="gps-origin">📍 Nairobi CBD</span>
+          <span>➜</span>
+          <span id="gps-dest">🏁 Thika</span>
+        </div>
+
+        <div class="navigation-details">
+          <span>KEEP LEFT ON HIGHWAY</span>
+          <span id="remaining-distance">-- KM REMAINING</span>
+        </div>
+      </div>
+
+      <div class="vehicle-status-panel">
+        <div class="status-item">
+          <span>⛽</span>
+          <small>FUEL</small>
+          <strong id="fuel-value">100%</strong>
+        </div>
+
+        <div class="status-item">
+          <span>🔧</span>
+          <small>ENGINE</small>
+          <strong id="engine-value">100%</strong>
+        </div>
+
+        <div class="status-item">
+          <span>🌡️</span>
+          <small>TEMP</small>
+          <strong id="temperature-value">90°C</strong>
+        </div>
+      </div>
+
+      <div class="driving-controls">
+        <div class="steering-controls">
+          <button id="left-button" class="control-button steering-button" aria-label="Steer left" type="button">
+            ◀
+          </button>
+          <button id="right-button" class="control-button steering-button" aria-label="Steer right" type="button">
+            ▶
+          </button>
+        </div>
+
+        <div class="pedal-controls">
+          <button id="brake-button" class="control-button brake-button" type="button">
+            <span>■</span>
+            <small>BRAKE</small>
+          </button>
+          <button id="accelerate-button" class="control-button accelerate-button" type="button">
+            <span>▲</span>
+            <small>ACCELERATE</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="driving-hints">
+        <span>🇰🇪 KEEP LEFT</span>
+        <span>WASD / ARROWS OR TOUCH</span>
+        <span>H = HORN • C = CAM</span>
+      </div>
+
+    </section>
+
+    <!-- PAUSE MENU -->
+    <section id="pause-menu" class="overlay">
+      <div class="pause-panel">
+        <div class="pause-icon">⏸</div>
+        <h2>GAME PAUSED</h2>
+        <p>Take a breather, dereva.</p>
+        <div class="pause-actions">
+          <button id="resume-button" class="primary-button" type="button">
+            ▶ RESUME DRIVING
+          </button>
+          <button id="exit-button" class="secondary-button" type="button">
+            EXIT TO MAIN MENU
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div id="game-notification" class="game-notification"></div>
+    <div id="minimap-container" class="minimap-container"></div>
+
+    <div class="mobile-help">
+      <span>◀ ▶ STEER</span>
+      <span>▲ GAS</span>
+      <span>■ BRAKE</span>
+    </div>
+
+  </main>
+
+  <footer class="game-footer">
+    <span>🇰🇪 MADE FOR THE 254</span>
+    <span>KENYA BUS SIMULATOR</span>
+    <span>DRIVE SAFELY</span>
+  </footer>
+
+  <script>
+    (function setupKbsUiBridge() {
+      const STORAGE_KEY = 'kbs_ui_settings_v2';
+      const defaults = {
+        controlMode: 'both',
+        pedalLayout: 'standard',
+        sensitivity: 100,
+        graphics: 'medium',
+        soundVolume: 75,
+        musicVolume: 55,
+        traffic: 'medium',
+        origin: 'Nairobi CBD',
+        destination: 'Thika'
+      };
+
+      let state = Object.assign({}, defaults);
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && typeof saved === 'object') state = Object.assign(state, saved);
+      } catch (_) {}
+
+      window.KBSGameConfig = state;
+
+      const dashboard = document.getElementById('dashboard');
+      const ctrlSelect = document.getElementById('control-mode');
+      const layoutSelect = document.getElementById('pedal-layout');
+      const sensRange = document.getElementById('steering-sensitivity');
+      const sensReadout = document.getElementById('sens-readout');
+      const gfxSelect = document.getElementById('graphics-quality');
+      const soundRange = document.getElementById('sound-volume');
+      const musicRange = document.getElementById('music-volume');
+      const trafficSelect = document.getElementById('traffic-density');
+      const ctrlSummary = document.getElementById('menu-ctrl-summary');
+      const routeSummary = document.getElementById('menu-route-summary');
+      const permStatus = document.getElementById('kbs-permission-status');
+      const modeLabel = document.getElementById('device-mode-label');
+
+      function applyAll() {
+        window.KBSGameConfig = state;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+
+        if (ctrlSelect) ctrlSelect.value = state.controlMode;
+        if (layoutSelect) layoutSelect.value = state.pedalLayout;
+        if (sensRange) sensRange.value = String(state.sensitivity);
+        if (sensReadout) sensReadout.textContent = `${state.sensitivity}%`;
+        if (gfxSelect) gfxSelect.value = state.graphics;
+        if (soundRange) soundRange.value = String(state.soundVolume);
+        if (musicRange) musicRange.value = String(state.musicVolume);
+        if (trafficSelect) trafficSelect.value = state.traffic;
+
+        if (dashboard) {
+          dashboard.classList.toggle('hidden-touch-controls', state.controlMode === 'keyboard');
+          dashboard.classList.toggle('swapped-controls', state.pedalLayout === 'swapped');
         }
 
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+        const labels = {
+          both: 'CTRL: KEYBOARD + TOUCH',
+          keyboard: 'CTRL: KEYBOARD ONLY',
+          touch: 'CTRL: TOUCH ONLY'
+        };
+        if (ctrlSummary) ctrlSummary.textContent = labels[state.controlMode] || 'CTRL: KEYBOARD + TOUCH';
 
-        html,
-        body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: var(--bg-void);
-            color: var(--text-primary);
-            font-family: var(--font-sans);
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: none;
-        }
+        if (routeSummary) routeSummary.textContent = `${state.origin} → ${state.destination}`;
+        const curLoc = document.getElementById('current-location');
+        const destEl = document.getElementById('destination');
+        const gpsOrig = document.getElementById('gps-origin');
+        const gpsDest = document.getElementById('gps-dest');
+        if (curLoc) curLoc.textContent = state.origin;
+        if (destEl) destEl.textContent = state.destination;
+        if (gpsOrig) gpsOrig.textContent = `📍 ${state.origin}`;
+        if (gpsDest) gpsDest.textContent = `🏁 ${state.destination}`;
 
-        /* =================================================================
-           SIDEWAYS PHONE ORIENTATION GATE (MOBILE PORTRAIT ONLY)
-        ================================================================== */
-        #orientation-gate {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 99999;
-            background:
-                radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.34), transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(22, 163, 74, 0.28), transparent 50%),
-                linear-gradient(160deg, #090512 0%, #150b2b 55%, #06030d 100%);
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 24px env(safe-area-inset-right) 24px env(safe-area-inset-left);
-            backdrop-filter: blur(12px);
-        }
+        window.dispatchEvent(new CustomEvent('kbs:config-change', { detail: state }));
+      }
 
-        @media screen and (max-width: 960px) and (orientation: portrait) {
-            #orientation-gate {
-                display: flex !important;
-            }
+      async function enableSidewaysAndFullscreen() {
+        if (permStatus) permStatus.textContent = 'Requesting fullscreen & sideways orientation...';
+        try {
+          const root = document.documentElement;
+          if (!document.fullscreenElement && root.requestFullscreen) {
+            await root.requestFullscreen();
+          }
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            await screen.orientation.lock('landscape');
+          }
+          if (permStatus) permStatus.textContent = 'Granted! Rotate phone sideways if still upright.';
+        } catch (_) {
+          if (permStatus) permStatus.textContent = 'Rotate your phone sideways manually if auto-lock is blocked.';
         }
+      }
 
-        .gate-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
-            border-radius: 999px;
-            background: rgba(250, 204, 21, 0.14);
-            border: 1px solid rgba(250, 204, 21, 0.45);
-            color: var(--accent-gold);
-            font-family: var(--font-display);
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            margin-bottom: 16px;
-        }
+      if (ctrlSelect) ctrlSelect.addEventListener('change', () => { state.controlMode = ctrlSelect.value; applyAll(); });
+      if (layoutSelect) layoutSelect.addEventListener('change', () => { state.pedalLayout = layoutSelect.value; applyAll(); });
+      if (sensRange) sensRange.addEventListener('input', () => { state.sensitivity = Number(sensRange.value) || 100; applyAll(); });
+      if (gfxSelect) gfxSelect.addEventListener('change', () => { state.graphics = gfxSelect.value; applyAll(); });
+      if (soundRange) soundRange.addEventListener('input', () => { state.soundVolume = Number(soundRange.value) || 0; applyAll(); });
+      if (musicRange) musicRange.addEventListener('input', () => { state.musicVolume = Number(musicRange.value) || 0; applyAll(); });
+      if (trafficSelect) trafficSelect.addEventListener('change', () => { state.traffic = trafficSelect.value; applyAll(); });
 
-        .gate-phone-box {
-            width: 92px;
-            height: 92px;
-            border-radius: 22px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 16px;
-        }
+      ['#kbs-sideways-permission-btn', '#settings-landscape-btn'].forEach(sel => {
+        const el = document.querySelector(sel);
+        if (el) el.addEventListener('click', enableSidewaysAndFullscreen);
+      });
 
-        .gate-phone-svg {
-            width: 56px;
-            height: 56px;
-            animation: sidewaysRotate 2.1s ease-in-out infinite;
-        }
+      document.querySelectorAll('.kbs-route-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.kbs-route-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          state.origin = chip.dataset.origin || state.origin;
+          state.destination = chip.dataset.dest || state.destination;
+          applyAll();
+        });
+      });
 
-        @keyframes sidewaysRotate {
-            0%, 18% { transform: rotate(0deg) scale(1); }
-            48%, 78% { transform: rotate(-90deg) scale(1.06); }
-            100% { transform: rotate(0deg) scale(1); }
-        }
+      function syncModeBadge() {
+        if (!modeLabel) return;
+        const isLandscape = window.innerWidth >= window.innerHeight;
+        modeLabel.textContent = isLandscape ? 'PC & LANDSCAPE READY' : 'TURN PHONE SIDEWAYS';
+      }
 
-        #orientation-gate h2 {
-            font-family: var(--font-display);
-            font-size: 1.3rem;
-            font-weight: 800;
-            margin: 0 0 10px 0;
-            color: #ffffff;
-        }
+      window.addEventListener('resize', syncModeBadge);
+      window.addEventListener('orientationchange', syncModeBadge);
 
-        #orientation-gate p {
-            max-width: 360px;
-            margin: 0 0 20px 0;
-            font-size: 0.88rem;
-            line-height: 1.5;
-            color: var(--text-secondary);
-        }
+      applyAll();
+      syncModeBadge();
+    })();
+  </script>
 
-        #grant-landscape-permission-btn {
-            background: linear-gradient(135deg, var(--accent-green-glow), var(--accent-green));
-            color: #ffffff;
-            border: none;
-            border-radius: var(--radius-md);
-            padding: 14px 24px;
-            font-family: var(--font-display);
-            font-size: 0.8rem;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 10px 26px rgba(34, 197, 94, 0.35);
-        }
+  <script type="module" src="/src/main.js"></script>
 
-        #permission-status-note {
-            margin-top: 12px;
-            font-size: 0.76rem;
-            color: var(--accent-gold);
-            min-height: 18px;
-        }
-
-        /* =================================================================
-           CONTROLLER & SETTINGS UI (USER-CHOSEN CONTROLLERS)
-        ================================================================== */
-        .settings-scroll-wrap {
-            max-width: 680px;
-            max-height: calc(100vh - 120px);
-            overflow-y: auto;
-            margin: 14px auto;
-            padding: 0 18px 28px 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            touch-action: pan-y;
-        }
-
-        .settings-section-title {
-            font-family: var(--font-display);
-            font-size: 0.78rem;
-            font-weight: 800;
-            letter-spacing: 0.08em;
-            color: var(--accent-gold);
-            margin: 6px 0 2px 0;
-            text-transform: uppercase;
-        }
-
-        .controller-mode-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-            gap: 10px;
-        }
-
-        .controller-option-card {
-            background: var(--surface-card);
-            border: 2px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 12px;
-            text-align: left;
-            cursor: pointer;
-            color: var(--text-primary);
-            transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
-        }
-
-        .controller-option-card:hover {
-            border-color: rgba(255, 255, 255, 0.35);
-            transform: translateY(-1px);
-        }
-
-        .controller-option-card.active {
-            border-color: var(--accent-gold);
-            background: rgba(250, 204, 21, 0.14);
-            box-shadow: 0 0 18px rgba(250, 204, 21, 0.2);
-        }
-
-        .controller-option-card strong {
-            display: block;
-            font-family: var(--font-display);
-            font-size: 0.76rem;
-            color: #ffffff;
-            margin-bottom: 4px;
-        }
-
-        .controller-option-card span {
-            display: block;
-            font-size: 0.72rem;
-            line-height: 1.35;
-            color: var(--text-secondary);
-        }
-
-        .setting-row-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            background: var(--surface-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 13px 16px;
-        }
-
-        .setting-row-card strong {
-            display: block;
-            font-size: 0.86rem;
-            color: #ffffff;
-        }
-
-        .setting-row-card small {
-            display: block;
-            font-size: 0.74rem;
-            color: var(--text-secondary);
-            margin-top: 2px;
-        }
-
-        .setting-select {
-            background: var(--surface-elevated);
-            color: var(--text-primary);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            border-radius: var(--radius-sm);
-            padding: 8px 10px;
-            font-family: var(--font-sans);
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .range-control-wrap {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .range-control-wrap input[type="range"] {
-            width: 110px;
-            accent-color: var(--accent-gold);
-            cursor: pointer;
-        }
-
-        .range-value-badge {
-            font-family: var(--font-display);
-            font-size: 0.72rem;
-            color: var(--accent-gold);
-            min-width: 40px;
-            text-align: right;
-        }
-
-        .setting-row-card input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            accent-color: var(--accent-green-glow);
-            cursor: pointer;
-        }
-
-        /* =================================================================
-           DASHBOARD LAYOUT VARIANTS (USER-CHOSEN IN SETTINGS)
-        ================================================================== */
-        .dashboard.layout-swapped .dashboard-bottom {
-            flex-direction: row-reverse;
-        }
-
-        .dashboard.hide-touch-controls #touch-controls-wrapper {
-            display: none !important;
-        }
-
-        .dashboard.hide-extra-buttons .extra-controller-group {
-            display: none !important;
-        }
-
-        .extra-controller-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .hud-ctrl-btn {
-            background: rgba(15, 23, 42, 0.86);
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.24);
-            border-radius: var(--radius-sm);
-            padding: 8px 12px;
-            font-family: var(--font-display);
-            font-size: 0.7rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.15s ease, transform 0.12s ease;
-        }
-
-        .hud-ctrl-btn:active {
-            transform: scale(0.95);
-            background: var(--accent-purple);
-        }
-
-        /* =================================================================
-           GARAGE & ROUTE CHIPS
-        ================================================================== */
-        .route-selector-strip {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            justify-content: center;
-            margin: 12px 0 6px 0;
-        }
-
-        .route-pill-btn {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            color: #e2e8f0;
-            border-radius: 999px;
-            padding: 6px 14px;
-            font-size: 0.76rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .route-pill-btn.active,
-        .route-pill-btn:hover {
-            background: rgba(250, 204, 21, 0.18);
-            border-color: var(--accent-gold);
-            color: var(--accent-gold);
-        }
-
-        .vehicle-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
-            gap: 14px;
-            padding: 16px 24px;
-            max-width: 1040px;
-            margin: 0 auto;
-        }
-
-        .vehicle-card {
-            background: var(--surface-card);
-            border: 2px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 16px;
-            text-align: left;
-            cursor: pointer;
-        }
-
-        .vehicle-card.selected {
-            border-color: var(--accent-gold);
-            background: rgba(250, 204, 21, 0.13);
-        }
-
-        .vehicle-card h3 {
-            font-family: var(--font-display);
-            font-size: 0.94rem;
-            margin: 0 0 6px 0;
-        }
-
-        .vehicle-card p {
-            font-size: 0.82rem;
-            color: var(--text-secondary);
-            margin: 0 0 10px 0;
-        }
-
-        .vehicle-stats {
-            display: flex;
-            gap: 10px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: var(--accent-gold);
-        }
-
-        .device-status-bar {
-            display: inline-flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 12px;
-            padding: 8px 14px;
-            border-radius: var(--radius-md);
-            background: rgba(15, 23, 42, 0.75);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            font-size: 0.74rem;
-        }
-
-        .status-chip {
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-secondary);
-            font-weight: 600;
-        }
-
-        .status-chip.ok {
-            background: rgba(22, 163, 74, 0.25);
-            color: #bbf7d0;
-            border: 1px solid rgba(34, 197, 94, 0.45);
-        }
-
-        #fare-toast {
-            position: fixed;
-            top: 86px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-8px);
-            z-index: 6000;
-            background: linear-gradient(135deg, rgba(21, 128, 61, 0.96), rgba(22, 163, 74, 0.96));
-            color: #ffffff;
-            border: 1px solid rgba(187, 247, 208, 0.5);
-            border-radius: 999px;
-            padding: 10px 22px;
-            font-family: var(--font-display);
-            font-size: 0.78rem;
-            font-weight: 800;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease, transform 0.25s ease;
-        }
-
-        #fare-toast.visible {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
+</body>
+</html>

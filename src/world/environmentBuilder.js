@@ -1,7 +1,7 @@
-
 import * as THREE from 'three';
 import { WorldManager } from './worldManager.js';
 import { KenyaLandmarks } from './landmarks.js';
+import { KenyanBuildings } from './kenyanBuildings.js';
 import {
   KENYA_REGIONS,
   getRegion
@@ -10,7 +10,7 @@ import {
 /**
  * KenyaEnvironmentBuilder
  *
- * Combines the procedural world and landmark systems
+ * Combines the procedural world, landmark, and building systems
  * into one environment that the main game can control.
  *
  * This is a stylized starter environment, not a
@@ -29,6 +29,7 @@ export class KenyaEnvironmentBuilder {
     this.options = {
       enableWorld: true,
       enableLandmarks: true,
+      enableBuildings: true,
       enableCoastalArea: true,
       enableNairobiArea: true,
       ...options
@@ -36,6 +37,7 @@ export class KenyaEnvironmentBuilder {
 
     this.world = null;
     this.landmarks = null;
+    this.buildings = null;
 
     this.currentRegion = null;
     this.currentEnvironment = null;
@@ -72,6 +74,10 @@ export class KenyaEnvironmentBuilder {
 
     if (this.options.enableLandmarks) {
       this.landmarks = new KenyaLandmarks(this.scene);
+    }
+
+    if (this.options.enableBuildings) {
+      this.buildings = new KenyanBuildings(this.scene);
     }
 
     this.createEnvironmentLighting();
@@ -150,6 +156,10 @@ export class KenyaEnvironmentBuilder {
       ]);
     }
 
+    if (this.buildings && this.options.enableBuildings) {
+      this.buildings.createStarterTown();
+    }
+
     this.currentRegion = 'nairobi';
     this.currentEnvironment = 'nairobi-starter';
 
@@ -176,6 +186,15 @@ export class KenyaEnvironmentBuilder {
       this.landmarks.createBusTerminal([
         0, 0, -65
       ]);
+    }
+
+    if (this.buildings && this.options.enableBuildings) {
+      this.buildings.createShoppingStreet({
+        count: 8,
+        spacing: 15,
+        zStart: -220,
+        sideOffset: 22
+      });
     }
 
     this.currentRegion = 'coast';
@@ -235,21 +254,23 @@ export class KenyaEnvironmentBuilder {
   }
 
   /**
-   * Remove existing landmark objects before creating
+   * Remove existing landmark and building objects before creating
    * another starter environment.
    */
   clearEnvironmentLandmarks() {
-    if (!this.landmarks) {
-      return;
+    if (this.landmarks) {
+      const existing = [...this.landmarks.landmarks];
+
+      existing.forEach(item => {
+        if (item && item.id) {
+          this.landmarks.removeLandmark(item.id);
+        }
+      });
     }
 
-    const existing = [...this.landmarks.landmarks];
-
-    existing.forEach(item => {
-      if (item && item.id) {
-        this.landmarks.removeLandmark(item.id);
-      }
-    });
+    if (this.buildings) {
+      this.buildings.clearBuildings();
+    }
 
     this.environmentObjects.length = 0;
   }
@@ -336,6 +357,7 @@ export class KenyaEnvironmentBuilder {
       environment: this.currentEnvironment,
       worldEnabled: Boolean(this.world),
       landmarksEnabled: Boolean(this.landmarks),
+      buildingsEnabled: Boolean(this.buildings),
       customObjectCount: this.environmentObjects.length
     };
   }
@@ -352,6 +374,13 @@ export class KenyaEnvironmentBuilder {
    */
   getLandmarksManager() {
     return this.landmarks;
+  }
+
+  /**
+   * Get the buildings manager.
+   */
+  getBuildingsManager() {
+    return this.buildings;
   }
 
   /**
@@ -394,6 +423,13 @@ export class KenyaEnvironmentBuilder {
       this.landmarks.dispose();
     }
 
+    if (
+      this.buildings &&
+      typeof this.buildings.dispose === 'function'
+    ) {
+      this.buildings.dispose();
+    }
+
     if (this.lighting.ambient) {
       this.scene.remove(this.lighting.ambient);
     }
@@ -404,6 +440,7 @@ export class KenyaEnvironmentBuilder {
 
     this.world = null;
     this.landmarks = null;
+    this.buildings = null;
 
     this.lighting.ambient = null;
     this.lighting.sun = null;

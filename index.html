@@ -1,169 +1,476 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
+    <!-- =====================================================================
+         KENYA BUS SIMULATOR — MONEY FEST EDITION
+         Customizable Controllers in Settings + PC & Sideways Mobile Gate
+    ====================================================================== -->
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#10051f">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#090512">
+    <meta name="color-scheme" content="dark">
 
-    <title>Kenya Bus Simulator | Money Fest Edition</title>
+    <!-- Mobile Fullscreen & App Capabilities -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kenya Bus Sim">
+    <meta name="application-name" content="Kenya Bus Simulator">
+    <meta name="format-detection" content="telephone=no">
 
-    <meta name="description" content="Experience Kenyan roads, matatus, buses, passengers and long-distance driving in Kenya Bus Simulator.">
+    <title>Kenya Bus Simulator | Custom Controllers &amp; 3D/4D Edition</title>
+    <meta name="description" content="Drive Kenyan matatus, city buses, and express coaches with customizable controllers in Settings on PC and sideways mobile.">
 
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+    <!-- Base Stylesheets -->
     <link rel="stylesheet" href="/styles/main.css">
     <link rel="stylesheet" href="/styles/garage.css">
     <link rel="stylesheet" href="/styles/dashboard.css">
     <link rel="stylesheet" href="/styles/menus.css">
-</head>
 
-<body>
+    <style>
+        /* =================================================================
+           THEME VARIABLES & RESET
+        ================================================================== */
+        :root {
+            --bg-void: #080410;
+            --surface-card: rgba(16, 20, 38, 0.86);
+            --surface-elevated: rgba(25, 31, 58, 0.92);
+            --border-subtle: rgba(255, 255, 255, 0.14);
+            --accent-gold: #facc15;
+            --accent-amber: #f59e0b;
+            --accent-green: #16a34a;
+            --accent-green-glow: #22c55e;
+            --accent-purple: #7c3aed;
+            --accent-cyan: #38bdf8;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --font-display: 'Orbitron', system-ui, sans-serif;
+            --font-sans: 'Inter', system-ui, sans-serif;
+        }
 
-    <div id="loading-screen">
-        <div class="loading-content">
-            <div class="loading-logo">KBS</div>
-            <h1>KENYA BUS SIMULATOR</h1>
-            <p>THE KENYAN ROADS ARE CALLING</p>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-            <div class="loading-bar">
-                <div id="loading-progress"></div>
-            </div>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
 
-            <span id="loading-status">INITIALIZING GAME...</span>
-        </div>
-    </div>
+        /* =================================================================
+           SIDEWAYS PHONE ORIENTATION GATE (MOBILE PORTRAIT ONLY)
+        ================================================================== */
+        #orientation-gate {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.34), transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(22, 163, 74, 0.28), transparent 50%),
+                linear-gradient(160deg, #090512 0%, #150b2b 55%, #06030d 100%);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px env(safe-area-inset-right) 24px env(safe-area-inset-left);
+            backdrop-filter: blur(12px);
+        }
 
-    <main id="game-container">
+        @media screen and (max-width: 960px) and (orientation: portrait) {
+            #orientation-gate {
+                display: flex !important;
+            }
+        }
 
-        <canvas id="game-canvas"></canvas>
+        .gate-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(250, 204, 21, 0.14);
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            color: var(--accent-gold);
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            margin-bottom: 16px;
+        }
 
-        <section id="main-menu" class="screen active">
+        .gate-phone-box {
+            width: 92px;
+            height: 92px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
 
-            <header class="top-header">
-                <div class="brand">
-                    <span class="brand-icon">KBS</span>
-                    <div>
-                        <h2>KENYA BUS SIMULATOR</h2>
-                        <small>MONEY FEST EDITION</small>
-                    </div>
-                </div>
+        .gate-phone-svg {
+            width: 56px;
+            height: 56px;
+            animation: sidewaysRotate 2.1s ease-in-out infinite;
+        }
 
-                <div class="player-info">
-                    <span>🇰🇪 KENYA</span>
-                    <span id="player-money">KSh 0</span>
-                </div>
-            </header>
+        @keyframes sidewaysRotate {
+            0%, 18% { transform: rotate(0deg) scale(1); }
+            48%, 78% { transform: rotate(-90deg) scale(1.06); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
 
-            <div class="hero-content">
-                <span class="edition-label">ULTIMATE KENYAN TRANSPORT EXPERIENCE</span>
+        #orientation-gate h2 {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin: 0 0 10px 0;
+            color: #ffffff;
+        }
 
-                <h1>
-                    RULE THE
-                    <span>KENYAN ROADS</span>
-                </h1>
+        #orientation-gate p {
+            max-width: 360px;
+            margin: 0 0 20px 0;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
 
-                <p>
-                    Drive legendary matatus, luxury coaches and city buses.
-                    Pick up passengers and explore Kenya.
-                </p>
+        #grant-landscape-permission-btn {
+            background: linear-gradient(135deg, var(--accent-green-glow), var(--accent-green));
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 14px 24px;
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 26px rgba(34, 197, 94, 0.35);
+        }
 
-                <div class="menu-buttons">
-                    <button id="play-button" class="primary-button">
-                        START DRIVING
-                    </button>
+        #permission-status-note {
+            margin-top: 12px;
+            font-size: 0.76rem;
+            color: var(--accent-gold);
+            min-height: 18px;
+        }
 
-                    <button id="garage-button" class="secondary-button">
-                        BUS GARAGE
-                    </button>
+        /* =================================================================
+           CONTROLLER & SETTINGS UI (USER-CHOSEN CONTROLLERS)
+        ================================================================== */
+        .settings-scroll-wrap {
+            max-width: 680px;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+            margin: 14px auto;
+            padding: 0 18px 28px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            touch-action: pan-y;
+        }
 
-                    <button id="settings-button" class="secondary-button">
-                        SETTINGS
-                    </button>
-                </div>
-            </div>
+        .settings-section-title {
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--accent-gold);
+            margin: 6px 0 2px 0;
+            text-transform: uppercase;
+        }
 
-            <footer class="menu-footer">
-                <span>NAIROBI • MOMBASA • NAKURU • KISUMU</span>
-                <span>VERSION 1.0.0</span>
-            </footer>
+        .controller-mode-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 10px;
+        }
 
-        </section>
+        .controller-option-card {
+            background: var(--surface-card);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: left;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+        }
 
-        <section id="garage-screen" class="screen">
+        .controller-option-card:hover {
+            border-color: rgba(255, 255, 255, 0.35);
+            transform: translateY(-1px);
+        }
 
-            <div class="screen-header">
-                <button class="back-button" data-screen="main-menu">
-                    ← BACK
-                </button>
+        .controller-option-card.active {
+            border-color: var(--accent-gold);
+            background: rgba(250, 204, 21, 0.14);
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.2);
+        }
 
-                <h1>BUS GARAGE</h1>
+        .controller-option-card strong {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 0.76rem;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
 
-                <span>CHOOSE YOUR RIDE</span>
-            </div>
+        .controller-option-card span {
+            display: block;
+            font-size: 0.72rem;
+            line-height: 1.35;
+            color: var(--text-secondary);
+        }
 
-            <div id="vehicle-list" class="vehicle-grid"></div>
+        .setting-row-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            background: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 13px 16px;
+        }
 
-            <div class="garage-actions">
-                <button id="select-vehicle-button" class="primary-button">
-                    SELECT VEHICLE
-                </button>
-            </div>
+        .setting-row-card strong {
+            display: block;
+            font-size: 0.86rem;
+            color: #ffffff;
+        }
 
-        </section>
+        .setting-row-card small {
+            display: block;
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
 
-        <section id="dashboard" class="dashboard">
+        .setting-select {
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
 
-            <div class="dashboard-top">
-                <div class="speed-panel">
-                    <span>SPEED</span>
-                    <strong id="speed-value">0</strong>
-                    <small>KM/H</small>
-                </div>
+        .range-control-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-                <div class="route-panel">
-                    <span id="current-location">NAIROBI</span>
-                    <strong id="destination">TERMINAL</strong>
-                </div>
+        .range-control-wrap input[type="range"] {
+            width: 110px;
+            accent-color: var(--accent-gold);
+            cursor: pointer;
+        }
 
-                <div class="money-panel">
-                    <span>YOUR MONEY</span>
-                    <strong id="dashboard-money">KSh 0</strong>
-                </div>
-            </div>
+        .range-value-badge {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            color: var(--accent-gold);
+            min-width: 40px;
+            text-align: right;
+        }
 
-            <div class="dashboard-bottom">
+        .setting-row-card input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent-green-glow);
+            cursor: pointer;
+        }
 
-                <div class="steering-controls">
-                    <button id="left-button">◀</button>
-                    <button id="right-button">▶</button>
-                </div>
+        /* =================================================================
+           DASHBOARD LAYOUT VARIANTS (USER-CHOSEN IN SETTINGS)
+        ================================================================== */
+        .dashboard.layout-swapped .dashboard-bottom {
+            flex-direction: row-reverse;
+        }
 
-                <div class="driving-controls">
-                    <button id="brake-button">BRAKE</button>
-                    <button id="accelerate-button">GAS</button>
-                </div>
+        .dashboard.hide-touch-controls #touch-controls-wrapper {
+            display: none !important;
+        }
 
-            </div>
+        .dashboard.hide-extra-buttons .extra-controller-group {
+            display: none !important;
+        }
 
-        </section>
+        .extra-controller-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-        <div id="notification-container"></div>
+        .hud-ctrl-btn {
+            background: rgba(15, 23, 42, 0.86);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.12s ease;
+        }
 
-        <div id="pause-menu" class="overlay">
-            <div class="overlay-card">
-                <h1>GAME PAUSED</h1>
-                <button id="resume-button">RESUME</button>
-                <button id="exit-button">EXIT TO MENU</button>
-            </div>
-        </div>
+        .hud-ctrl-btn:active {
+            transform: scale(0.95);
+            background: var(--accent-purple);
+        }
 
-    </main>
+        /* =================================================================
+           GARAGE & ROUTE CHIPS
+        ================================================================== */
+        .route-selector-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin: 12px 0 6px 0;
+        }
 
-    <script type="module" src="/src/main.js"></script>
+        .route-pill-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #e2e8f0;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
 
-</body>
-</html>
+        .route-pill-btn.active,
+        .route-pill-btn:hover {
+            background: rgba(250, 204, 21, 0.18);
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        .vehicle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+            gap: 14px;
+            padding: 16px 24px;
+            max-width: 1040px;
+            margin: 0 auto;
+        }
+
+        .vehicle-card {
+            background: var(--surface-card);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .vehicle-card.selected {
+            border-color: var(--accent-gold);
+            background: rgba(250, 204, 21, 0.13);
+        }
+
+        .vehicle-card h3 {
+            font-family: var(--font-display);
+            font-size: 0.94rem;
+            margin: 0 0 6px 0;
+        }
+
+        .vehicle-card p {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin: 0 0 10px 0;
+        }
+
+        .vehicle-stats {
+            display: flex;
+            gap: 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        .device-status-bar {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            font-size: 0.74rem;
+        }
+
+        .status-chip {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .status-chip.ok {
+            background: rgba(22, 163, 74, 0.25);
+            color: #bbf7d0;
+            border: 1px solid rgba(34, 197, 94, 0.45);
+        }
+
+        #fare-toast {
+            position: fixed;
+            top: 86px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-8px);
+            z-index: 6000;
+            background: linear-gradient(135deg, rgba(21, 128, 61, 0.96), rgba(22, 163, 74, 0.96));
+            color: #ffffff;
+            border: 1px solid rgba(187, 247, 208, 0.5);
+            border-radius: 999px;
+            padding: 10px 22px;
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            font-weight: 800;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        #fare-toast.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
